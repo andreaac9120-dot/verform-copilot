@@ -41,6 +41,9 @@
   }
   function categoria(ma, ml) { const c = CATEGORIE.find(x => ma <= x[1] && ml <= x[2]); return c ? c[0] : null; }
 
+  // Categoria come compare nel M18: solo A, B2, C3, D4; in C3 fino a 20,5 t/asse se il cartiglio lo consente (PGOS art. 116 c. 5).
+  function categoriaM18(ma, ml) { const c = [["A", 16, 5], ["B2", 18, 6.4], ["C3", 20.5, 7.2], ["D4", 22.5, 8]].find(x => ma <= x[1] && ml <= x[2]); return c ? c[0] : null; }
+
   // Dati mancanti: finché ce ne sono non si dichiara nessuna percentuale.
   function mancanti(t) {
     const M = [];
@@ -104,7 +107,12 @@
     const massaTreno = MR + somma(attive, l => l.lordo);
     const mfIscritta = somma(V, v => v.mf), mfCarri = somma(V, eff), mfTot = mfCarri + somma(L, l => l.mf);
     const p72 = Math.floor(mfTot * 100 / daFrenare), pRcf = trainanti.length ? null : Math.floor(mfTot * 100 / massaTreno);
-    const perc = pRcf === null ? p72 : Math.min(p72, pRcf);
+    // BFC quadri 7, 8 e 10: tonnellate intere, massa per eccesso e massa frenata per difetto, poi il rapporto fra i totali.
+    const su = L => Math.ceil(somma(L, l => l.lordo) / 1000), giu = L => Math.floor(somma(L, l => l.mf) / 1000);
+    const bfc = { massaLoco: su(L), massaVeicoli: mrT, mfLoco: giu(L), mfVeicoli: Math.floor(mfCarri / 1000) };
+    bfc.massa = bfc.massaLoco + bfc.massaVeicoli; bfc.mf = bfc.mfLoco + bfc.mfVeicoli; bfc.perc = Math.floor(bfc.mf * 100 / bfc.massa);
+    const perc = Math.min(p72, pRcf === null ? p72 : pRcf, bfc.perc);
+    bfc.sigla = Math.min(100, Math.floor(perc / 5) * 5);
     // ---------- Lunghezza e assi ----------
     const lungM18dm = somma(V, v => Math.ceil(v.lung / 100));
     const lungLoco = somma(L, l => l.lung), lungEsatta = somma(V, v => v.lung) + lungLoco, lungM18 = lungM18dm * 100 + lungLoco;
@@ -222,10 +230,12 @@
     // ---------- Carri: massa per asse e per metro ----------
     const linea = CATEGORIE.find(c => c[0] === t.catLinea);
     V.forEach(v => {
-      v.ma = v.lordo / 1000 / v.assi; v.ml = v.lordo / v.lung; v.cat = categoria(v.ma, v.ml);
+      v.ma = v.lordo / 1000 / v.assi; v.ml = v.lordo / v.lung; v.cat = categoria(v.ma, v.ml); v.catM18 = categoriaM18(v.ma, v.ml);
       if (!v.cat) add("ko", `${v.nome}: oltre ogni categoria`, `${f2(v.ma)} t/asse, ${f2(v.ml)} t/m`, "PGOS art. 116, tab. 49 bis");
       else if (linea && (v.ma > linea[1] || v.ml > linea[2])) add(linea[0][0] === "C" && v.ma <= 20.5 && v.ml <= linea[2] ? "warn" : "ko", `${v.nome}: oltre la categoria ${linea[0]}`, `${f2(v.ma)} t/asse e ${f2(v.ml)} t/m; limiti ${linea[1]} e ${linea[2]}`, "PGOS art. 116");
     });
+    const fra = V.filter(v => v.ma > 20 && v.catM18 === "C3");
+    if (fra.length) add("warn", "Carri fra 20 e 20,5 t per asse", `${fra.map(v => v.nome).join(", ")}: C3 solo se il cartiglio ammette 20,5 t per asse, altrimenti D4. Servono i provvedimenti della PE CTI 05/2025.`, "PGOS art. 116 c. 5, PE CTI 05/2025");
     if (!linea) add("warn", "Categoria di linea non indicata", "Massa per asse e per metro non confrontate con la linea.", "PGOS art. 116");
     add("info", "Limite di carico", "La categoria calcolata è solo geometrica: fa fede il cartiglio di ogni carro.", "PGOS artt. 116-117");
     const vel = V.map(v => v.vel).filter(NUM);
@@ -235,16 +245,17 @@
     const cats = V.map(v => v.cat);
     return {
       completo: true, manca: [], controlli: C,
-      carri: V.map(v => ({ n: v.n, lordo: v.lordo / 1000, mf: v.mf / 1000, mfCalcolo: eff(v) / 1000, ma: v.ma, ml: v.ml, cat: v.cat })),
+      carri: V.map(v => ({ n: v.n, lordo: v.lordo / 1000, mf: v.mf / 1000, mfCalcolo: eff(v) / 1000, ma: v.ma, ml: v.ml, cat: v.cat, catM18: v.catM18 })),
       tot: {
         mrEsatta: mr / 1000, mr: mrT, massaDaFrenare: daFrenare / 1000, massaTreno: trainanti.length ? null : massaTreno / 1000,
-        mfM18: mfIscritta / 1000, mfCarri: mfCarri / 1000, mf: mfTot / 1000, perc, perc72: p72, percRcf: pRcf,
+        mfM18: mfIscritta / 1000, mfCarri: mfCarri / 1000, mf: mfTot / 1000, perc, perc72: p72, percRcf: pRcf, bfc,
         mfOccorrente: NUM(t.percProgrammata) ? daFrenare * t.percProgrammata / 100000 : null,
         percRimorchiata: pRim, percMeta: pMeta, mista,
         lungM18dm, lunghezza: lungM18 / 1000, lungEsatta: lungEsatta / 1000, assi, assiCarichi: assiC, assiVuoti: assiV,
         carichi: V.filter(v => !v.vuoto).length, vuoti: V.filter(v => v.vuoto).length,
         distributori: { P: inP.length, G: inG.length, Is: isolati.length }, mfMano: V.every(v => v.manoNota) ? somma(V, v => v.mano) / 1000 : null,
         velCarri: vel.length === V.length ? Math.min(...vel) : null,
+        catM18: V.some(v => !v.catM18) ? null : V.map(v => v.catM18).sort().pop(),
         catMax: cats.includes(null) ? null : CATEGORIE[Math.max(...cats.map(c => CATEGORIE.findIndex(x => x[0] === c)))][0]
       }
     };

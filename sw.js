@@ -2,7 +2,7 @@
 // Cache con prefisso proprio: non tocca le cache di ADC COPILOT o di altre app sullo stesso dominio.
 // A ogni rilascio cambia VER: la nuova versione si scarica intera e si attiva solo con "Aggiorna ora".
 const NS = "verform-copilot-";
-const VER = NS + "shell-1.1.0-prova1";
+const VER = NS + "shell-1.1.0-prova2";
 const FONT = NS + "font";
 const CONDIVISI = NS + "condivisi";
 const SHELL = ["./", "index.html", "style.css", "db.js", "app.js", "calcolatrice.html", "calcolo.js", "calc.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];

@@ -52,5 +52,16 @@ prova("prestazione e attacchi dal file norme", () => {
 prova("NEV errato e ripetuto", () => { const t = treno(3); t.carri[0].nev = "318045000001"; t.carri[2].nev = t.carri[1].nev; if (K.nevValido(t.carri[0].nev)) t.carri[0].nev = "318045000002"; const r = K.calcola(t); assert.equal(liv(r, "Carro 1: NEV"), "ko"); assert.equal(liv(r, "NEV ripetuto"), "ko"); });
 prova("trainante sé stessa: massa rimorchiata invariata, verifica richiesta", () => { const r = K.calcola(treno(10, { locomotive: [loco(), loco({ sigla: "L2", stato: "trainante" })] })); assert.equal(r.tot.mr, 600); assert.equal(r.tot.massaDaFrenare, 760); assert.equal(r.tot.massaTreno, null); assert.equal(liv(r, "Locomotiva trainante"), "warn"); });
 prova("linea C3: oltre 20 t/asse", () => { assert.equal(liv(K.calcola(treno(2, { catLinea: "C3" }, { netto: 61 })), "carro 1: oltre la categoria"), "warn"); assert.equal(liv(K.calcola(treno(2, { catLinea: "C3" }, { netto: 65 })), "carro 1: oltre la categoria"), "ko"); });
+prova("BFC: tonnellate intere, massa per eccesso e frenata per difetto", () => {
+  const r = K.calcola(treno(1, { locomotive: [loco({ massa: 80, mf: 80, freno: "P" })] }, { tara: 119.2, netto: 0, mf: 116.9 })).tot; // esatta 196,9/199,2 = 98,8 → 98; BFC 196/200 = 98
+  assert.deepEqual([r.bfc.massa, r.bfc.mf, r.bfc.perc], [200, 196, 98]);
+  const s = K.calcola(treno(1, { locomotive: [loco({ massa: 80, mf: 80, freno: "P" })] }, { tara: 119.2, netto: 0, mf: 115.9 })).tot; // esatta 98,3; BFC 195/200 = 97
+  assert.equal(s.perc72, 98); assert.equal(s.perc, 97); assert.equal(s.bfc.sigla, 95);
+});
+prova("sigla: multiplo di 5 per difetto, massimo 100", () => { const f = mf => K.calcola(treno(10, {}, { mf })).tot; assert.ok(f(58).bfc.sigla % 5 === 0); assert.ok(f(70).perc > 105); assert.equal(f(70).bfc.sigla, 100); });
+prova("categoria M18: A, B2, C3, D4; 20-20,5 t/asse da verificare", () => {
+  const c = n => { const r = K.calcola(treno(2, {}, { netto: n })); return [r.tot.catM18, liv(r, "Carri fra 20")]; };
+  assert.deepEqual(c(40), ["A", null]); assert.deepEqual(c(50), ["B2", null]); assert.deepEqual(c(58), ["C3", null]); assert.deepEqual(c(61.5), ["C3", "warn"]); assert.deepEqual(c(63), ["D4", null]);
+});
 prova("la velocità resta sempre da verificare", () => assert.equal(liv(K.calcola(treno(10)), "Velocità massima non"), "warn"));
 console.log(`\n${n} prove superate`);

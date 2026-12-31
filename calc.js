@@ -1,6 +1,6 @@
 // CALCOLATRICE – interfaccia. I calcoli sono tutti in calcolo.js. Salvataggio in IndexedDB (archivio "conf").
 (() => {
-  const VERSIONE = "0.1 di prova";
+  const VERSIONE = "0.2 di prova";
   const $ = s => document.querySelector(s), K = window.Calcolo;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const it = (x, d) => x === null || x === undefined ? "—" : x.toFixed(d).replace(".", ",");
@@ -62,7 +62,7 @@
     $("#loco").innerHTML = t.locomotive.map((l, i) => `<button class="item" type="button" data-loco="${i}"><span><b class="nev">${esc(l.sigla || "Senza sigla")}</b><small>${l.stato === "attiva" ? "Attiva" : "Trainante sé stessa"} · ${l.posizione === "coda" ? "in coda" : "in testa"} · ${it(l.massa, 1)} t · massa fren. ${it(l.mf, 1)} t</small></span><span class="tag ${l.freno === "isolato" ? "red" : "si"}">${FR[l.freno] || "?"}</span></button>`).join("") || `<div class="empty">Aggiungi almeno la locomotiva attiva.</div>`;
     $("#carri").innerHTML = t.carri.map((c, i) => {
       const male = !K.nevValido(c.nev), r = rc[i];
-      return `<div class="carro"><button class="item" type="button" data-carro="${i}"><span><span class="pos">Pos. ${i + 1}${c.netto === 0 ? " · vuoto" : ""}</span><b class="nev${male ? " e-ko" : ""}">${esc(fmtNev(c.nev))}</b><small>${r ? `lordo ${it(r.lordo, 3)} t · massa fren. ${it(r.mf, 3)} t · ${r.cat || "oltre cat."}` : `tara ${it(c.tara, 3)} · netto ${it(c.netto, 3)} · massa fren. ${it(c.mf, 3)}`}</small></span><span class="tag ${c.freno === "isolato" ? "red" : "si"}">${FR[c.freno] || "?"}</span></button>
+      return `<div class="carro"><button class="item" type="button" data-carro="${i}"><span><span class="pos">Pos. ${i + 1}${c.netto === 0 ? " · vuoto" : ""}</span><b class="nev${male ? " e-ko" : ""}">${esc(fmtNev(c.nev))}</b><small>${r ? `lordo ${it(r.lordo, 3)} t · massa fren. ${it(r.mf, 3)} t · ${r.catM18 || "oltre cat."}` : `tara ${it(c.tara, 3)} · netto ${it(c.netto, 3)} · massa fren. ${it(c.mf, 3)}`}</small></span><span class="tag ${c.freno === "isolato" ? "red" : "si"}">${FR[c.freno] || "?"}</span></button>
         <div class="sposta"><button type="button" data-su="${i}" aria-label="Sposta su il carro ${i + 1}"${i ? "" : " disabled"}>↑</button><button type="button" data-giu="${i}" aria-label="Sposta giù il carro ${i + 1}"${i < t.carri.length - 1 ? "" : " disabled"}>↓</button></div></div>`;
     }).join("") || `<div class="empty">Aggiungi i carri nell'ordine del treno, partendo dalla testa.</div>`;
   }
@@ -73,10 +73,11 @@
     } else {
       const x = ris.tot, k = (e, v, s) => `<div><span>${e}</span><b>${v}</b>${s ? `<small>${s}</small>` : ""}</div>`;
       $("#ris").innerHTML = `<div class="esito ${n("ko") ? "e-ko" : "e-warn"}">${n("ko") ? `❌ ${n("ko")} irregolarità da risolvere` : "Nessuna irregolarità nei controlli eseguiti"} · ⚠️ ${n("warn")} da verificare</div><div class="convo">` +
-        k("Massa frenata", x.perc + "%", x.percRcf !== null && x.percRcf !== x.perc72 ? `art. 72: ${x.perc72}% · RCF: ${x.percRcf}%` : "") + k("Massa rimorchiata", x.mr + " t", it(x.mrEsatta, 3) + " esatta") + k("Lunghezza", it(x.lunghezza, 1) + " m", `carri ${x.lungM18dm} dm`) +
+        k("Massa frenata", x.perc + "%", `sigla di composizione: ${x.bfc.sigla}%`) + k("Massa rimorchiata", x.mr + " t", it(x.mrEsatta, 3) + " esatta") + k("Lunghezza", it(x.lunghezza, 1) + " m", `carri ${x.lungM18dm} dm`) +
         k("Massa treno", it(x.massaDaFrenare, 3) + " t", "locomotive comprese") + k("Massa frenata tot.", it(x.mf, 3) + " t", x.mfOccorrente !== null ? `occorrente ${it(x.mfOccorrente, 3)}` : "") + k("M. frenata carri M18", it(x.mfM18, 3) + " t", x.mfCarri !== x.mfM18 ? `nel calcolo ${it(x.mfCarri, 3)}` : "") +
         k("Assi", x.assi, `carri: ${x.assiCarichi} C · ${x.assiVuoti} V`) + k("Carri", x.carichi + x.vuoti, `${x.carichi} carichi · ${x.vuoti} vuoti`) + k("Freni dei carri", `P${x.distributori.P} G${x.distributori.G} Is${x.distributori.Is}`, "per carro") +
-        k("Vel. min. dei carri", x.velCarri === null ? "—" : x.velCarri + " km/h", "non è la velocità del treno") + k("Categoria", x.catMax || "—", "solo geometrica") + k("Freni a mano", x.mfMano === null ? "—" : it(x.mfMano, 3) + " t", "") + `</div>`;
+        k("Vel. min. dei carri", x.velCarri === null ? "—" : x.velCarri + " km/h", "non è la velocità del treno") + k("Categoria M18", x.catM18 || "—", "da confermare sui cartigli") + k("Freni a mano", x.mfMano === null ? "—" : it(x.mfMano, 3) + " t", "") + `</div>` +
+        `<table class="bfc"><caption>Quadri 7 e 8 del BFC (t)</caption><tr><th></th><th>Loc.</th><th>Veicoli</th><th>Totale</th></tr><tr><th>Da frenare</th><td>${x.bfc.massaLoco}</td><td>${x.bfc.massaVeicoli}</td><td>${x.bfc.massa}</td></tr><tr><th>Frenata</th><td>${x.bfc.mfLoco}</td><td>${x.bfc.mfVeicoli}</td><td>${x.bfc.mf}</td></tr></table>`;
     }
     $("#ctl").innerHTML = ris.controlli.map(c => `<div class="ctl"><span class="ic">${ICONA[c.liv]}</span><div><b>${esc(c.titolo)}</b><div>${esc(c.testo)}</div><div class="meta">${esc(c.fonte)}</div></div></div>`).join("") || `<p class="note">I controlli compaiono quando i dati sono completi.</p>`;
     $("#norme").textContent = norme ? `Caricato: ${norme.nome || "file norme"} (${norme.data || "senza data"}). Contiene ${norme.locomotive.length} locomotive e le tabelle di prestazione.` : "Non caricato. Contiene prestazioni, organi di attacco e dati delle locomotive: resta solo in questo dispositivo.";
@@ -158,7 +159,7 @@
     const t = T(), x = ris.tot, R1 = [`CALCOLATRICE DI PROVA - NON È UN DOCUMENTO DI SCORTA`, `Treno ${t.numero || "—"} del ${t.data.split("-").reverse().join("/")} · freno ${t.freno || "—"}`];
     t.locomotive.forEach(l => R1.push(`Loc. ${l.sigla} · ${l.stato} · ${l.posizione} · freno ${l.freno} · massa ${val(l.massa)} t · frenata ${val(l.mf)} t`));
     t.carri.forEach((c, i) => R1.push(`${i + 1}. ${fmtNev(c.nev)} · tara ${it(c.tara, 3)} · netto ${it(c.netto, 3)} · frenata ${ris.completo ? it(ris.carri[i].mf, 3) : val(c.mf)} · ${FR[c.freno] || "—"} · ${val(c.lunghezza)} m · ${val(c.assi)} assi`));
-    if (x) R1.push(`Massa rimorchiata ${x.mr} t (${it(x.mrEsatta, 3)}) · lunghezza ${it(x.lunghezza, 1)} m · assi ${x.assi}`, `Massa treno ${it(x.massaDaFrenare, 3)} t · massa frenata ${it(x.mf, 3)} t · ${x.perc}%`);
+    if (x) R1.push(`Massa rimorchiata ${x.mr} t (${it(x.mrEsatta, 3)}) · lunghezza ${it(x.lunghezza, 1)} m · assi ${x.assi}`, `Massa treno ${it(x.massaDaFrenare, 3)} t · massa frenata ${it(x.mf, 3)} t · ${x.perc}%`, `BFC: da frenare ${x.bfc.massaLoco} + ${x.bfc.massaVeicoli} = ${x.bfc.massa} t · frenata ${x.bfc.mfLoco} + ${x.bfc.mfVeicoli} = ${x.bfc.mf} t · sigla ${x.bfc.sigla}%`);
     else R1.push("CALCOLO NON COMPLETO: mancano dati");
     ris.controlli.filter(c => c.liv === "ko" || c.liv === "warn").forEach(c => R1.push(`${c.liv === "ko" ? "[IRREGOLARE]" : "[VERIFICARE]"} ${c.titolo}: ${c.testo}`));
     return R1.join("\n");

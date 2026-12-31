@@ -179,3 +179,8 @@ a.btn { text-decoration: none; }
 #ris ul { margin: 6px 0; padding-left: 20px; }
 #ctl .ctl { padding-inline: 0; }
 .riep { width: 100%; height: 50vh; font: 500 0.85rem var(--f-mono); background: var(--paper-alt); color: var(--ink); border: 1.5px solid var(--rule-strong); border-radius: 8px; padding: 10px; }
+.bfc { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 0.9rem; }
+.bfc caption { text-align: left; font-weight: 600; color: var(--muted); padding-bottom: 4px; }
+.bfc th, .bfc td { border-top: 1px solid var(--rule); padding: 6px 4px; text-align: right; }
+.bfc td { font: 600 1rem var(--f-mono); }
+.bfc th:first-child { text-align: left; }
