@@ -32,3 +32,11 @@ Sostituisci i file su GitHub e cambia in `sw.js` la riga `const VER = NS + "shel
 - L'analisi la fa Claude (serve la rete); l'app consulta soltanto.
 - Se Chrome cancella i dati del sito, i pacchetti vanno reimportati (l'app chiede l'archiviazione persistente).
 - Fanno fede lettere di vettura, liste carri e documenti originali.
+
+## Calcolatrice treno (di prova, non validata)
+Pagina `calcolatrice.html`: si inseriscono locomotive e carri e l'app calcola senza rete massa rimorchiata, lunghezza, assi, percentuale di massa frenata e i controlli PGOS su composizione e frenatura.
+- `calcolo.js`: motore, senza interfaccia. Prove: `node tests/calcolo.test.js`.
+- `calc.js`: interfaccia e salvataggio nel dispositivo.
+- Tabelle di prestazione, organi di attacco e dati delle locomotive stanno in un **file norme privato** da importare. Non va mai caricato qui: il repository è pubblico.
+- Non ancora gestiti: velocità massima (serve la Tabella B), locomotive inattive rimorchiate, deroghe di linea, sigla di composizione, controlli completi oltre 1.600 t, prova del freno.
+- Dato mancante o norma ambigua = "da verificare", mai un via libera. Non sostituisce VerForm né i documenti di scorta.

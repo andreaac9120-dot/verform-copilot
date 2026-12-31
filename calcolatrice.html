@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calcolatrice · VERFORM COPILOT</title>
+<meta name="theme-color" content="#05080b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#dde3e9" media="(prefers-color-scheme: light)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png?v=1.0.1" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <header class="head">
+      <div class="top-row">
+        <a class="back" href="./" id="indietro">‹ Treni</a>
+        <span class="tag red">PROVA · NON VALIDATA</span>
+      </div>
+      <div><div class="trainno">CALCOLATRICE</div><div class="route">Massa, lunghezza e frenatura senza rete</div></div>
+      <div class="calc-sel"><label>Treno in lavorazione<select id="selTreno"></select></label>
+        <div class="tools"><button class="chip" type="button" data-cmd="nuovo">+ Nuovo</button><button class="chip" type="button" data-cmd="elimina">Elimina</button></div></div>
+    </header>
+    <div class="alert">Supporto ai calcoli: non sostituisce VerForm né i documenti di scorta. Ricontrolla ogni valore sulle iscrizioni dei carri e sulle norme in vigore.</div>
+    <div class="alert red" id="noDb" hidden>Salvataggio non disponibile in questo browser: chiudendo la pagina perdi i dati.</div>
+
+    <section class="card"><h2>Risultato</h2><div id="ris" aria-live="polite"></div></section>
+
+    <section class="card"><h2>Treno e linea</h2><form id="fTreno" class="campi" autocomplete="off"></form></section>
+    <section class="card"><div class="card-head"><h2>Locomotive</h2><button class="chip" type="button" data-cmd="addLoco">+ Locomotiva</button></div><div id="loco" class="menu"></div>
+      <p class="note">Una locomotiva inattiva rimorchiata non è ancora gestita.</p></section>
+    <section class="card"><div class="card-head"><h2>Carri <small id="nCarri"></small></h2><div class="tools"><button class="chip" type="button" data-cmd="inverti">Inverti</button><button class="chip" type="button" data-cmd="addCarro">+ Carro</button></div></div><div id="carri" class="menu"></div></section>
+    <section class="card"><h2>Controlli</h2><div id="ctl"></div></section>
+    <section class="card"><div class="card-head"><h2>File norme</h2><label class="btn file-btn">Importa<input type="file" id="fNorme" accept=".json,application/json" hidden></label></div>
+      <p class="note" id="norme"></p></section>
+    <button class="btn" type="button" data-cmd="copia">Copia riepilogo per VerForm</button>
+    <footer>Calcolatrice <span id="ver"></span>. I dati restano solo in questo dispositivo.</footer>
+  </main>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Inserimento" hidden><div class="sheet-in" id="sheetIn"></div></div>
+<script src="db.js"></script>
+<script src="calcolo.js"></script>
+<script src="calc.js"></script>
+</body>
+</html>
